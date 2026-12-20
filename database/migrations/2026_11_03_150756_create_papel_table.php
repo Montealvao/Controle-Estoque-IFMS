@@ -11,14 +11,9 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('fornecedores', function (Blueprint $table) {
+        Schema::create('papel', function (Blueprint $table) {
             $table->id();
-            $table->string('razao_social');
-            $table->string('nome_fantasia');
-            $table->string('endereco');
-            $table->string('fone');
-            $table->string('email')->unique();
-            $table->string('cnpj')->unique();
+            $table->string('nome', 50);
             $table->timestamps();
         });
     }
@@ -28,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('fornecedores');
+        Schema::dropIfExists('papel');
     }
 };

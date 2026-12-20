@@ -3,8 +3,9 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rules\Password;
 
-class FornecedorRequest extends FormRequest
+class UsuarioRequest extends FormRequest
 {
     public function authorize(): bool
     {
@@ -14,28 +15,16 @@ class FornecedorRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'razao_social' => [
+            'nome' => [
                 'required',
                 'string',
                 'max:255',
             ],
 
-            'nome_fantasia' => [
+            'documento' => [
                 'required',
                 'string',
                 'max:255',
-            ],
-
-            'endereco' => [
-                'required',
-                'string',
-                'max:255',
-            ],
-
-            'fone' => [
-                'required',
-                'string',
-                'max:20',
             ],
 
             'email' => [
@@ -44,9 +33,27 @@ class FornecedorRequest extends FormRequest
                 'max:255',
             ],
 
-            'cnpj' => [
+            'senha' => [
                 'required',
-                'cnpj',
+                'string',
+                'min:5',
+            ],
+
+            'endereco' => [
+                'required',
+                'string',
+                'max:255',
+            ],
+
+            'telefone' => [
+                'required',
+                'string',
+                'max:20',
+            ],
+
+            'perfil' => [
+                'required',
+                'string',
             ],
         ];
     }

@@ -18,7 +18,7 @@ return new class extends Migration {
             $table->string('codigo_barra', 13)->unique();
             $table->decimal('valor_compra', 20, 2);
             $table->decimal('valor_venda', 20, 2);
-            $table->foreignId('categoria_id')->constrained('categorias')->onUpdate('cascade')
+            $table->foreignId('categoria_id')->constrained('categoria')->onUpdate('cascade')
                 ->onDelete('restrict');
             $table->integer('qtde_minima')->nullable();
             $table->integer('qtde_maxima')->nullable();

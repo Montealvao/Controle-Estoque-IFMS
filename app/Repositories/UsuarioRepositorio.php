@@ -7,11 +7,13 @@ use App\Models\Usuario;
 
 class UsuarioRepositorio
 {
-    private function buscarUsuarioPorPerfil(string $busca, EPapel $perfil)
+    private function buscarUsuarioPorPerfil(?string $busca, EPapel $perfil)
     {
         $usuarios = Usuario::query()
             ->buscar($busca)
-            ->where('perfil', 'ilike', $perfil->value)
+            ->whereHas('papel', function ($query) use ($perfil) {
+                $query->where('nome', $perfil->value);
+            })
             ->where('ativo', 1)
             ->paginate(10)
             ->withQueryString();
@@ -19,17 +21,17 @@ class UsuarioRepositorio
         return $usuarios;
     }
 
-    public function buscarAdministradores(string $busca)
+    public function buscarAdministradores(?string $busca = null)
     {
         return $this->buscarUsuarioPorPerfil($busca, EPapel::ADMINISTRADOR);
     }
     
-    public function buscarClientes(string $busca)
+    public function buscarClientes(?string $busca = null)
     {
         return $this->buscarUsuarioPorPerfil($busca, EPapel::CLIENTE);
     }
     
-    public function buscarFornecedores(string $busca)
+    public function buscarFornecedores(?string $busca = null)
     {
         return $this->buscarUsuarioPorPerfil($busca, EPapel::FORNECEDOR);
     }

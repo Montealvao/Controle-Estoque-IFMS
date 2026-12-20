@@ -17,8 +17,14 @@
             <p class="page-subtitle">Registros de produtos</p>
         </div>
 
-        <a href="/" class="btn btn-secondary">Voltar ao Início</a>
-        <a href="{{ route('produto.novo') }}" class="btn btn-primary">
+        <form action="{{ route('auth.logout') }}" method="post">
+            @csrf
+            <button type="submit" class="btn btn-primary">
+              <i class="bi bi-box-arrow-right"></i>
+              Sair
+            </button>
+          </form>
+        <a href="{{ route('fornecedor.produto.novo') }}" class="btn btn-primary">
             <i class="bi bi-plus-square-fill me-2"></i>
             Novo produto
         </a>

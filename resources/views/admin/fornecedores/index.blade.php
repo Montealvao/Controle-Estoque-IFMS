@@ -1,152 +1,51 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fornecedores</title>
-    <link rel="stylesheet" href="{{ asset('portal.css') }}">
-</head>
-
-<body>
-    <div class="page-header mb-4">
-        <div>
-            <h1 class="page-title">Gerenciar Fornecedores</h1>
-            <p class="page-subtitle">Registros de Fornecedores</p>
-        </div>
+@extends('layouts.app')
+@section('titulo', 'Fornecedores')
+@section('conteudo')
+  <h1 class="h3 mb-3">Fornecedores</h1>
+  <form method="GET" action="{{ route('admin.fornecedores.index') }}" class="mb-3">
+    <div class="input-group" style="max-width:420px">
+      <input type="text" name="busca" class="form-control" placeholder="Buscar por nome, e-mail ou documento"
+        value="{{ request('busca') }}">
+      <button class="btn btn-outline-caramelo"><i class="bi bi-search"></i></button>
     </div>
-
-    <div class="card portal-card">
-        <div class="card-header">
-            <form method="GET"
-                action="{{ route('admin.fornecedores.index') }}"
-                class="d-flex gap-2 flex-wrap">
-
-                <div class="input-group" style="max-width:360px;">
-                    <span class="input-group-text">
-                        <i class="bi bi-search"></i>
-                    </span>
-
-                    <input type="text"
-                        class="form-control"
-                        name="busca"
-                        value="{{ request('busca') }}"
-                        placeholder="Buscar por Razão Social, Nome Fantasia...">
-                </div>
-
-                <button type="submit" class="btn btn-primary">
-                    Buscar
-                </button>
-
-                @if(request('busca'))
-                <a href="{{ route('admin.fornecedores.index') }}"
-                    class="btn btn-outline-secondary">
-                    Limpar
-                </a>
-                @endif
-
-            </form>
-        </div>
-
-        <div class="card-body p-0">
-            <div class="table-responsive">
-                <table class="table table-hover mb-0">
-                    <thead class="table-light">
-                        <tr>
-                            <th>#</th>
-                            <th>Nome</th>
-                            <th>Documento</th>
-                            <th>Email</th>
-                            <th>Endereço</th>
-                            <th>Telefone</th>
-                            <!-- <th>Perfil</th> -->
-                            <th class="text-center">Ações</th>
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @forelse($fornecedores as $fornecedor)
-
-                        <tr>
-                            <td class="text-muted">
-                                {{ $fornecedor->id }}
-                            </td>
-
-                            <td class="font-monospace fw-semibold">
-                                {{ $fornecedor->nome }}
-                            </td>
-
-                            <td>
-                                {{ $fornecedor->documento }}
-
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $fornecedor->email }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $fornecedor->endereco }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $fornecedor->telefone }}
-                            </td>
-
-                            <!-- <td class="text-muted">
-                                {{ $fornecedor->perfil }}
-                            </td> -->
-
-                            <td class="text-center">
-                                <div class="d-flex justify-content-center gap-1">
-                                    <form action="{{ route('admin.usuario.editar', $fornecedor->id) }}" method="get">
-                                        <button
-                                            class="btn btn-sm btn-ghost"
-                                            title="Editar"
-                                            type="submit">
-                                            <i class="bi bi-pencil-fill"></i>
-                                        </button>
-                                    </form>
-
-                                    <form action="{{ route('admin.usuario.excluir', $fornecedor->id) }}" method="post">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button
-                                            class="btn btn-sm btn-ghost text-danger"
-                                            title="Excluir"
-                                            type="submit">
-                                            <i class="bi bi-trash3-fill"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-
-                        @empty
-
-                        <tr>
-                            <td colspan="5"
-                                class="text-center py-4 text-muted">
-                                Nenhum fornecedor cadastrado.
-                            </td>
-                        </tr>
-
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <span class="text-muted" style="font-size:0.85rem;">
-                Exibindo {{ $fornecedores->count() }} de {{ $fornecedores->total() }} registros
-            </span>
-
-            <div>
-                {{ $fornecedores->links() }}
-            </div>
-        </div>
+  </form>
+  <div class="card">
+    <div class="table-responsive">
+      <table class="table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Documento</th>
+            <th>E-mail</th>
+            <th>Telefone</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse($fornecedores as $f)
+            <tr>
+              <td>{{ $f->nome }}</td>
+              <td>{{ $f->documento }}</td>
+              <td>{{ $f->email }}</td>
+              <td>{{ $f->telefone }}</td>
+              <td class="text-end text-nowrap">
+                <a class="btn btn-sm btn-outline-caramelo" href="{{ route('admin.usuario.editar', $f->id) }}"><i
+                    class="bi bi-pencil"></i></a>
+                <form action="{{ route('admin.usuario.excluir', $f->id) }}" method="POST" class="d-inline"
+                  data-confirmar="Excluir o fornecedor {{ $f->nome }}?">
+                  @csrf @method('DELETE')
+                  <button class="btn btn-sm btn-outline-terracota"><i class="bi bi-trash"></i></button>
+                </form>
+              </td>
+            </tr>
+          @empty
+            <tr>
+              <td colspan="5" class="text-center text-muted py-5"><i class="bi bi-truck icone-vazio d-block"></i>Nenhum
+                fornecedor encontrado.</td>
+            </tr>
+          @endforelse
+        </tbody>
+      </table>
     </div>
-
-</body>
-
-</html>
+  </div>
+@endsection

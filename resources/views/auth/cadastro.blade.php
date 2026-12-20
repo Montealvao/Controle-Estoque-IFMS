@@ -2,33 +2,31 @@
 @section('titulo', 'Cadastro')
 @section('conteudo')
 <h2 class="h4 mb-4">Criar conta</h2>
-<form action="{{ route('usuario.gravar') }}" method="post">
+<form method="POST" action="{{ route('usuario.gravar') }}">
   @csrf
-  <fieldset class="mb-3">
-    <legend class="form-label fs-6">Tipo de conta</legend>
-    <div class="form-check form-check-inline">
-      <input class="form-check-input" type="radio" name="perfil" id="c_cli" value="cliente" checked>
-      <label class="form-check-label" for="c_cli">Cliente</label>
+  <x-campo name="nome" label="Nome" data-autofoco />
+  <x-campo name="documento" label="Documento (CPF/CNPJ)" />
+  <x-campo name="email" label="E-mail" type="email" />
+  <div class="row">
+    <div class="col-md-6"><x-campo name="telefone" label="Telefone" /></div>
+    <div class="col-md-6">
+      <div class="mb-3">
+        <label class="form-label" for="papel_id">Tipo de conta *</label>
+        <select name="papel_id" id="papel_id" class="form-select @error('papel_id') is-invalid @enderror" required>
+          @foreach ($papeis as $papel)
+            <option value="{{ $papel->id }}" @selected((string) old('papel_id') === (string) $papel->id)>
+              {{ ucfirst($papel->nome->value) }}
+            </option>
+          @endforeach
+        </select>
+        @error('papel_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
+        <div class="form-text">Contas de administrador são criadas internamente.</div>
+      </div>
     </div>
-    <div class="form-check form-check-inline">
-      <input class="form-check-input" type="radio" name="perfil" id="c_for" value="fornecedor">
-      <label class="form-check-label" for="c_for">Fornecedor</label>
-    </div>
-  </fieldset>
-  
-  <x-campo id="nome" label="Nome" name="nome" />
-  <x-campo id="documento" label="Documento" name="documento" />
-  <x-campo id="email" label="E-mail" type="email" name="email" />
-  <x-campo id="telefone" label="Telefone" name="telefone" />
-  <x-campo id="endereco" label="Endereço" name="endereco" />
-  <x-campo id="senha" label="Senha" type="password" name="senha" />
-  
-  <button class="btn btn-success w-100">Cadastrar</button>
+  </div>
+  <x-campo name="endereco" label="Endereço" />
+  <x-campo name="senha" label="Senha" type="password" ajuda="Mínimo de 5 caracteres." />
+  <button class="btn btn-caramelo w-100">Cadastrar</button>
 </form>
-<p class="text-center mt-3 mb-0">
-  Já tem conta?
-  <a href="{{ url('/') }}">
-    Entrar
-  </a>
-</p>
+<p class="text-center mt-3 mb-0">Já tem conta? <a href="{{ route('login') }}" class="text-decoration-none fw-semibold">Entrar</a></p>
 @endsection

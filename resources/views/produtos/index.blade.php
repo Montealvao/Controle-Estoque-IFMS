@@ -1,133 +1,39 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('portal.css') }}">
-</head>
-
-<body>
-    <div class="page-header mb-4">
-        <div>
-            <h1 class="page-title">Gerenciar produtos</h1>
-            <p class="page-subtitle">Registros de produtos</p>
-        </div>
-
-        <form action="{{ route('auth.logout') }}" method="post">
-            @csrf
-            <button type="submit" class="btn btn-primary">
-              <i class="bi bi-box-arrow-right"></i>
-              Sair
-            </button>
+@extends('layouts.app')
+@section('titulo', 'Produtos')
+@section('conteudo')
+@php($perfil = auth()->check() ? (is_object(auth()->user()->perfil) ? auth()->user()->perfil->value : auth()->user()->perfil) : null)
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Catálogo de produtos</h1>
+  @if($perfil === 'fornecedor')
+    <a class="btn btn-caramelo" href="{{ route('fornecedor.produto.novo') }}"><i class="bi bi-plus-lg"></i> Novo produto</a>
+  @endif
+</div>
+@if($produtos->isEmpty())
+  <div class="card text-center py-5"><i class="bi bi-inbox icone-vazio"></i><p class="text-muted mt-2 mb-0">Nenhum produto cadastrado ainda.</p></div>
+@else
+<div class="row g-4">
+@foreach($produtos as $p)
+  <div class="col-sm-6 col-xl-4">
+    <div class="card h-100">
+      <div class="foto-produto"><i class="bi bi-box-seam"></i></div>
+      <div class="card-body">
+        <span class="badge" style="background:var(--baunilha-2);color:var(--tinta-suave)">{{ $p->categoria->nome ?? 'Sem categoria' }}</span>
+        <h2 class="h6 mt-2 mb-1">{{ $p->nome }}</h2>
+        <p class="fs-5 fw-bold mb-1">R$ {{ number_format($p->valor_venda, 2, ',', '.') }}</p>
+        <small class="text-muted">{{ $p->qtde_estoque > 0 ? $p->qtde_estoque.' em estoque' : 'Indisponível' }}</small>
+      </div>
+      @if($perfil === 'fornecedor')
+        <div class="card-footer rodape-card d-flex gap-2">
+          <a class="btn btn-sm btn-outline-caramelo flex-fill" href="{{ route('fornecedor.produto.editar', $p->id) }}"><i class="bi bi-pencil"></i> Editar</a>
+          <form action="{{ route('fornecedor.produto.excluir', $p->id) }}" method="POST" class="flex-fill" data-confirmar="Excluir o produto {{ $p->nome }}?">
+            @csrf @method('DELETE')
+            <button class="btn btn-sm btn-outline-terracota w-100"><i class="bi bi-trash"></i> Excluir</button>
           </form>
-        <a href="{{ route('fornecedor.produto.novo') }}" class="btn btn-primary">
-            <i class="bi bi-plus-square-fill me-2"></i>
-            Novo produto
-        </a>
-    </div>
-
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Id</th>
-                        <th>Nome</th>
-                        <th>Embalagem</th>
-                        <th>Quantidade Estoque</th>
-                        <th>Código</th>
-                        <th>Valor de Compra</th>
-                        <th>Valor de Venda</th>
-                        <th>Categoria</th>
-                        <th>Quantidade Mínima</th>
-                        <th>Quantidade Máxima</th>
-                        <th class="text-center">Ações</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse($produtos as $produto)
-                        <tr>
-                            <td class="text-muted">
-                                {{ $produto->id }}
-                            </td>
-
-                            <td class="font-monospace fw-semibold">
-                                {{ $produto->nome}}
-                            </td>
-
-                            <td>
-                                {{ $produto->embalagem }}
-
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->qtde_estoque }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->codigo_barra }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->valor_compra }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->valor_venda}}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->categoria->nome }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->qtde_minima }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->qtde_maxima }}
-                            </td>
-
-                            <td class="text-center">
-                                <div class="d-flex justify-content-center gap-1">
-                                    <form action="{{ route('produto.editar', $produto->id) }}" method="get">
-                                        <button class="btn btn-sm btn-ghost" title="Editar" type="submit">
-                                            <i class="bi bi-pencil-fill"></i>
-                                        </button>
-                                    </form>
-
-                                    <form action="{{ route('produto.excluir', $produto->id) }}" method="post">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="btn btn-sm btn-ghost text-danger" title="Excluir" type="submit">
-                                            <i class="bi bi-trash3-fill"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="5" class="text-center py-4 text-muted">
-                                Nenhum produto cadastrado.
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-            </table>
         </div>
+      @endif
     </div>
-    </div>
-
-</body>
-
-</html>
+  </div>
+@endforeach
+</div>
+@endif
+@endsection

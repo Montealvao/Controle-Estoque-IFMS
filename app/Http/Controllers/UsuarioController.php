@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\EPapel;
+use App\Http\Requests\CadastroUsuarioRequest;
 use App\Http\Requests\UsuarioRequest;
+use App\Models\Papel;
 use App\Models\Usuario;
 use App\Services\UsuarioService;
 use Exception;
@@ -16,17 +19,19 @@ class UsuarioController extends Controller
 
     public function create()
     {
-        return view('auth.cadastro');
+        $papeis = Papel::whereIn('nome', EPapel::valoresPublicos())->get();
+
+        return view('auth.cadastro', compact('papeis'));
     }
 
-    public function store(UsuarioRequest $request)
+    public function store(CadastroUsuarioRequest $request)
     {
         try {
             $this->usuarioService->create($request->validated());
             return redirect()->route('login')
                 ->with('success', 'Usuário cadastrado com sucesso.');
-        } catch(Exception e){
-
+        } catch (Exception $e) {
+            return back()->withInput()->with('error', '...');
         }
     }
 

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\EPapel;
 use Illuminate\Database\Eloquent\Model;
 
 class Papel extends Model
@@ -12,8 +13,15 @@ class Papel extends Model
         'nome',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'nome' => EPapel::class,
+        ];
+    }
+
     public function usuario()
     {
-        return $this->belongsTo(Usuario::class);
+        return $this->hasMany(Usuario::class);
     }
 }

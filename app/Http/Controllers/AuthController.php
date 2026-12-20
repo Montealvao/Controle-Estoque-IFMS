@@ -50,7 +50,7 @@ class AuthController extends Controller
 
     private function redirectByPerfil()
     {
-        $perfil = Auth::user()->perfil;
+        $perfil = Auth::user()->papel->nome;
 
         if ($perfil === EPapel::ADMINISTRADOR) {
             return redirect()->route('admin.fornecedores.index');
@@ -59,7 +59,7 @@ class AuthController extends Controller
         } else if ($perfil === EPapel::FORNECEDOR) {
             return redirect()->route('produtos.index');
         } else {
-            Auth::logout(); 
+            Auth::logout();
         }
 
         return redirect()

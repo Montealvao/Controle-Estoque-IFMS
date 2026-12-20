@@ -4,14 +4,13 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     /**
      * Run the migrations.
      */
     public function up(): void
     {
-        Schema::create('usuario', function (Blueprint $table) {
+        Schema::create('usuarios', function (Blueprint $table) {
             $table->id();
             $table->string('nome');
             $table->string('documento');
@@ -20,7 +19,7 @@ return new class extends Migration
             $table->string('senha');
             $table->string('endereco');
             $table->string('telefone');
-            $table->string('perfil')->default('cliente');
+            $table->foreignId('papel_id')->constrained('papel');
             $table->integer('ativo')->default(1);
             $table->rememberToken();
             $table->timestamps();
@@ -47,7 +46,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('usuario');
+        Schema::dropIfExists('usuarios');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
     }

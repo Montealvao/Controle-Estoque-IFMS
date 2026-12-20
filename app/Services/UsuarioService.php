@@ -29,7 +29,7 @@ class UsuarioService
             'senha' => $request['senha'],
             'endereco' => $request['endereco'],
             'telefone' => $request['telefone'],
-            'perfil' => $request['perfil'],
+            'papel_id' => $request['papel_id'],
         ]);
     }
 
@@ -43,7 +43,7 @@ class UsuarioService
             'email' => $request['email'],
             'endereco' => $request['endereco'],
             'telefone' => $request['telefone'],
-            'perfil' => $request['perfil'],
+            'papel_id' => $request['papel_id'],
         ]);
     }
 

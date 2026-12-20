@@ -51,9 +51,10 @@ class UsuarioRequest extends FormRequest
                 'max:20',
             ],
 
-            'perfil' => [
+            'papel_id' => [
                 'required',
-                'string',
+                'integer',
+                'exists:papel,id',
             ],
         ];
     }

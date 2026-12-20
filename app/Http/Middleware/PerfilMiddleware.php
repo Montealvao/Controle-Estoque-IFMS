@@ -14,9 +14,9 @@ class PerfilMiddleware
      *
      * @param  Closure(Request): (Response)  $next
      */
-    public function handle(Request $request, Closure $next, EPapel $perfil): Response
+    public function handle(Request $request, Closure $next, string $perfil): Response
     {
-        if (auth()->user()->perfil !== $perfil) {
+        if (auth()->user()?->papel?->nome !== EPapel::tryFrom($perfil)) {
             abort(403);
         }
 

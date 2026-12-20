@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\UsuarioRequest;
 use App\Repositories\UsuarioRepositorio;
+use Illuminate\Http\Request;
 
 class ClienteController extends Controller
 {
@@ -11,7 +11,7 @@ class ClienteController extends Controller
         private UsuarioRepositorio $usuarioRepositorio
     ) {}
 
-    public function index(UsuarioRequest $request){
+    public function index(Request $request){
         $busca = $request->busca;
 
         $clientes = $this->usuarioRepositorio->buscarClientes($busca);

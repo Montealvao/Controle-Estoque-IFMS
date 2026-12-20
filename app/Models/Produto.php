@@ -8,7 +8,7 @@ use App\Models\Categoria;
 
 class Produto extends Model
 {
-    protected $table = 'produto';
+    protected $table = 'produtos';
 
     public function categoria(): BelongsTo
     {

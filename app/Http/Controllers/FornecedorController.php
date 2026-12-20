@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\UsuarioRequest;
-use App\Models\Usuario;
 use App\Repositories\UsuarioRepositorio;
-use App\Services\UsuarioService;
+use Illuminate\Http\Request;
 
 class FornecedorController extends Controller
 {
@@ -13,7 +11,7 @@ class FornecedorController extends Controller
         private UsuarioRepositorio $usuarioRepositorio
     ) {}
 
-    public function index(UsuarioRequest $request)
+    public function index(Request $request)
     {
         $busca = $request->busca;
 

@@ -2,8 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Enums\EPapel;
+use App\Models\Papel;
 use App\Models\Usuario;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -14,6 +15,10 @@ class UsuarioSeeder extends Seeder
      */
     public function run(): void
     {
+        $adminPapel = Papel::where('nome', EPapel::ADMINISTRADOR->value)->firstOrFail();
+        $clientePapel = Papel::where('nome', EPapel::CLIENTE->value)->firstOrFail();
+        $fornecedorPapel = Papel::where('nome', EPapel::FORNECEDOR->value)->firstOrFail();
+
         Usuario::updateOrCreate(
             ['email' => 'admin@gmail.com'],
             [
@@ -22,7 +27,7 @@ class UsuarioSeeder extends Seeder
                 'senha' => Hash::make('123456'),
                 'endereco' => 'Rua teste',
                 'telefone' => '123456',
-                'perfil' => 'administrador'
+                'papel_id' => $adminPapel->id
             ]
         );
 
@@ -34,10 +39,10 @@ class UsuarioSeeder extends Seeder
                 'senha' => Hash::make('123456'),
                 'endereco' => 'Rua teste',
                 'telefone' => '123456',
-                'perfil' => 'cliente'
+                'papel_id' => $clientePapel->id
             ]
         );
-   
+
         Usuario::updateOrCreate(
             ['email' => 'fornecedor@gmail.com'],
             [
@@ -46,7 +51,7 @@ class UsuarioSeeder extends Seeder
                 'senha' => Hash::make('123456'),
                 'endereco' => 'Rua teste',
                 'telefone' => '123456',
-                'perfil' => 'fornecedor'
+                'papel_id' => $fornecedorPapel->id
             ]
         );
     }

@@ -2,9 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
-
-use App\Enums\EPapel;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -16,7 +13,7 @@ class Usuario extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
-    protected $table = 'usuario';
+    protected $table = 'usuarios';
 
     /**
      * The attributes that are mass assignable.
@@ -30,7 +27,7 @@ class Usuario extends Authenticatable
         'senha',
         'endereco',
         'telefone',
-        'perfil',
+        'papel_id',
     ];
 
     /**
@@ -52,8 +49,7 @@ class Usuario extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
-            'senha' => 'hashed',
-            'perfil' => EPapel::class,
+            'senha' => 'hashed'
         ];
     }
 
@@ -74,7 +70,7 @@ class Usuario extends Authenticatable
 
     public function papel()
     {
-        return $this->hasOne(Papel::class);
+        return $this->belongsTo(Papel::class);
     }
 
     public function scopeBuscar(Builder $query, ?string $busca): Builder

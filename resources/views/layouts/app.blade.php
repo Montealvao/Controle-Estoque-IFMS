@@ -9,7 +9,7 @@
   <link href="{{ asset('css/theme.css') }}" rel="stylesheet">
 </head>
 <body>
-@php($perfil = auth()->check() ? (is_object(auth()->user()->perfil) ? auth()->user()->perfil->value : auth()->user()->perfil) : null)
+@php($perfil = auth()->user()?->papel?->nome?->value)
 <nav class="navbar navbar-marca navbar-expand-lg px-3 px-lg-4">
   <div class="container-fluid">
     <a class="navbar-brand text-white fw-semibold" href="{{ route('produtos.index') }}"><i class="bi bi-boxes"></i> Estoque IFMS</a>

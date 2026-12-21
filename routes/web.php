@@ -3,7 +3,9 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ClienteController;
+use App\Http\Controllers\CompraDiretaController;
 use App\Http\Controllers\FornecedorController;
+use App\Http\Controllers\PainelController;
 use App\Http\Controllers\ProdutoController;
 use App\Http\Controllers\UsuarioController;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +36,8 @@ Route::middleware(['auth'])
    Rotas Públicas
    ============================================================ */
 Route::get('/produtos', [ProdutoController::class, 'index'])->name('produtos.index');
+// Nova: detalhe público do produto, usado pelo botão "Comprar" do cliente.
+Route::get('/produtos/{id}', [ProdutoController::class, 'show'])->name('produtos.show');
 
 
 /* ============================================================
@@ -43,6 +47,8 @@ Route::middleware(['auth', 'perfil:administrador'])
     ->prefix('admin')
     ->name('admin.')
     ->group(function () {
+        Route::get('/', [PainelController::class, 'admin'])->name('dashboard');
+
         Route::get('/clientes', [ClienteController::class, 'index'])->name('clientes.index');
 
         Route::get('/fornecedores', [FornecedorController::class, 'index'])->name('fornecedores.index');
@@ -93,6 +99,7 @@ Route::middleware(['auth', 'perfil:administrador'])
         Route::post('/contas-receber/{id}/receber', [ContaReceberController::class, 'receber'])->name('contas-receber.receber');
     });
 
+
 /* ============================================================
    Área do Cliente
    ============================================================ */
@@ -100,6 +107,13 @@ Route::middleware(['auth', 'perfil:cliente'])
     ->prefix('cliente')
     ->name('cliente.')
     ->group(function () {
+        // Nova: compra direta (tela de conferência + confirmação), usada pelo botão
+        // "Comprar" do catálogo. Só debita a quantidade do estoque do produto.
+        Route::get('/produtos/{produto}/comprar', [CompraDiretaController::class, 'create'])->name('comprar.novo');
+        Route::post('/produtos/{produto}/comprar', [CompraDiretaController::class, 'store'])->name('comprar.gravar');
+
+        // Orçamento de venda: mantido ativo neste arquivo (você o restaurou aqui),
+        // mas sem link no menu por ora, a seu pedido anterior.
         Route::get('/vendas', [VendaController::class, 'indexCliente'])->name('vendas.index');
         Route::get('/vendas/novo', [VendaController::class, 'create'])->name('vendas.criar');
         Route::post('/vendas', [VendaController::class, 'store'])->name('vendas.gravar');

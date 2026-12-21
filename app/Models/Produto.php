@@ -28,9 +28,6 @@ class Produto extends Model
         'imagem',
     ];
 
-    // Preço de venda ao cliente: valor de compra + margem de lucro da categoria.
-    // Não substitui o campo 'valor_venda' (preenchido pelo fornecedor) — é só o
-    // valor usado na tela de compra do cliente, como pedido.
     public function getValorVendaCalculadoAttribute(): float
     {
         $margem = $this->categoria->margem_lucro ?? 0;

@@ -3,9 +3,11 @@
 namespace App\Http\Controllers;
 
 use App\Enums\EPapel;
+use App\Http\Requests\ComprarProdutoRequest;
 use App\Http\Requests\VendaRequest;
 use App\Models\FormaPagamento;
 use App\Models\Produto;
+use App\Models\Venda;
 use App\Repositories\VendaRepositorio;
 use App\Services\VendaService;
 use Illuminate\Support\Facades\Auth;
@@ -18,7 +20,6 @@ class VendaController extends Controller
     ) {
     }
 
-    // Administrador: todas as vendas e orçamentos de venda recebidos.
     public function index()
     {
         $vendas = $this->vendaRepositorio->todas();
@@ -26,7 +27,6 @@ class VendaController extends Controller
         return view('vendas.index', compact('vendas'));
     }
 
-    // Cliente: apenas os próprios pedidos.
     public function indexCliente()
     {
         $vendas = $this->vendaRepositorio->doCliente(Auth::id());
@@ -36,7 +36,7 @@ class VendaController extends Controller
 
     public function create()
     {
-        $produtos = Produto::with('categoria')->get();
+        $produtos = Produto::with('categoria')->where('qtde_estoque', '>', 0)->get();
         $formasPagamento = FormaPagamento::with('itens')->get();
 
         return view('vendas.create', compact('produtos', 'formasPagamento'));
@@ -75,5 +75,38 @@ class VendaController extends Controller
 
         return redirect()->route('admin.vendas.show', $id)
             ->with('success', 'Venda recusada.');
+    }
+
+    public function comprarProduto(int $produtoId)
+    {
+        $produto = Produto::with('categoria')->findOrFail($produtoId);
+
+        if ($produto->qtde_estoque <= 0) {
+            return redirect()->route('produtos.show', $produto->id)
+                ->with('error', 'Este produto está indisponível.');
+        }
+
+        $formasPagamento = FormaPagamento::with('itens')->get();
+
+        return view('vendas.comprar-produto', compact('produto', 'formasPagamento'));
+    }
+
+    public function storeProduto(ComprarProdutoRequest $request, int $produtoId)
+    {
+        $dados = $request->validated();
+
+        $dados['tipo'] = Venda::COMPRA_DIRETA;
+
+        $dados['itens'] = [
+            [
+                'produto_id' => $produtoId,
+                'quantidade' => $dados['quantidade'],
+            ],
+        ];
+
+        $venda = $this->vendaService->create($dados, Auth::id());
+
+        return redirect()->route('cliente.vendas.show', $venda->id)
+            ->with('success', 'Pedido enviado com sucesso.');
     }
 }

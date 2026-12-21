@@ -98,6 +98,12 @@ Route::middleware(['auth', 'perfil:cliente'])
         Route::get('/vendas/novo', [VendaController::class, 'create'])->name('vendas.criar');
         Route::post('/vendas', [VendaController::class, 'store'])->name('vendas.gravar');
         Route::get('/vendas/{id}', [VendaController::class, 'show'])->name('vendas.show');
+
+        Route::get('/produtos/{produtoId}/comprar', [VendaController::class, 'comprarProduto'])
+            ->name('vendas.comprar-produto');
+
+        Route::post('/produtos/{produtoId}/comprar', [VendaController::class, 'storeProduto'])
+            ->name('vendas.comprar-produto.gravar');
     });
 
 /* ============================================================
@@ -114,4 +120,4 @@ Route::middleware(['auth', 'perfil:fornecedor'])
         Route::delete('/produto/{id}', [ProdutoController::class, 'destroy'])->name('produto.excluir');
     });
 
-require __DIR__.'/auth.php';
+require __DIR__ . '/auth.php';

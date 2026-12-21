@@ -21,7 +21,6 @@ class VendaRequest extends FormRequest
             'itens' => ['required', 'array', 'min:1'],
             'itens.*.produto_id' => ['required', 'exists:produtos,id'],
             'itens.*.quantidade' => ['required', 'integer', 'min:1'],
-            'itens.*.valor_unitario' => ['required', 'numeric', 'min:0'],
         ];
     }
 

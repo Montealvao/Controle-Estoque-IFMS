@@ -22,6 +22,7 @@ return new class extends Migration {
                 ->onDelete('restrict');
             $table->integer('qtde_minima')->nullable();
             $table->integer('qtde_maxima')->nullable();
+            $table->string('imagem')->nullable();
             $table->timestamps();
         });
     }
@@ -31,6 +32,6 @@ return new class extends Migration {
      */
     public function down(): void
     {
-        Schema::dropIfExists('produto');
+        Schema::dropIfExists('produtos');
     }
 };

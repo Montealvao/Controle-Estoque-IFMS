@@ -11,7 +11,7 @@ class ContaPagar extends Model
 
     protected $table = 'contas_pagar';
 
-    protected $fillable = ['documento', 'fornecedor_id', 'compra_id', 'data_vencimento', 'valor', 'data_pagamento'];
+    protected $fillable = ['documento', 'fornecedor_id', 'compra_id', 'data_vencimento', 'valor', 'data_pagamento', 'situacao'];
 
     protected $casts = ['data_vencimento' => 'date', 'data_pagamento' => 'date'];
 

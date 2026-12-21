@@ -2,40 +2,90 @@
 
 namespace App\Services;
 
+use App\Mail\VendaRealizadaMail;
+use App\Models\ContaReceber;
+use App\Models\FormaPagamento;
+use App\Models\Produto;
 use App\Models\Venda;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 
 class VendaService
 {
     public function create(array $dados, int $clienteId): Venda
     {
-        return DB::transaction(function () use ($dados, $clienteId) {
+        $venda = DB::transaction(function () use ($dados, $clienteId) {
             $valorTotal = 0;
             foreach ($dados['itens'] as $item) {
                 $valorTotal += $item['quantidade'] * $item['valor_unitario'];
             }
 
+            $dataVenda = isset($dados['data']) ? Carbon::parse($dados['data']) : now();
+
             $venda = Venda::create([
                 'documento' => $dados['documento'],
                 'cliente_id' => $clienteId,
                 'forma_pagamento_id' => $dados['forma_pagamento_id'],
-                'tipo' => $dados['tipo'],
-                'estado' => Venda::PENDENTE,
-                'data' => now(),
+                'tipo' => $dados['tipo'] ?? Venda::COMPRA_DIRETA,
+                'estado' => Venda::APROVADA,
+                'data' => $dataVenda->toDateString(),
                 'valor' => $valorTotal,
             ]);
 
             foreach ($dados['itens'] as $item) {
+                $produto = Produto::lockForUpdate()->findOrFail($item['produto_id']);
+
+                if ((int) $item['quantidade'] > $produto->qtde_estoque) {
+                    throw ValidationException::withMessages([
+                        'itens' => "Estoque insuficiente para o produto {$produto->nome} (disponível: {$produto->qtde_estoque}).",
+                    ]);
+                }
+
                 $venda->itens()->create([
                     'produto_id' => $item['produto_id'],
                     'quantidade' => $item['quantidade'],
                     'valor_unitario' => $item['valor_unitario'],
                     'valor_total' => $item['quantidade'] * $item['valor_unitario'],
                 ]);
+
+                // Baixa no estoque do produto
+                $produto->decrement('qtde_estoque', (int) $item['quantidade']);
+            }
+
+            // Gera contas a receber conforme o parcelamento da forma de pagamento
+            $formaPagamento = FormaPagamento::with('itens')->findOrFail($dados['forma_pagamento_id']);
+            $parcelas = $formaPagamento->itens;
+            $somaParcelas = 0;
+            $totalParcelas = $parcelas->count();
+
+            foreach ($parcelas as $indice => $parcela) {
+                $isUltima = ($indice === $totalParcelas - 1);
+                $valorParcela = $isUltima
+                    ? round($valorTotal - $somaParcelas, 2)
+                    : round($valorTotal * ($parcela->porcentagem / 100), 2);
+                $somaParcelas += $valorParcela;
+
+                ContaReceber::create([
+                    'documento' => $dados['documento'] . '-' . ($indice + 1) . '/' . $totalParcelas,
+                    'cliente_id' => $clienteId,
+                    'venda_id' => $venda->id,
+                    'data_vencimento' => $dataVenda->copy()->addDays((int) $parcela->dia)->toDateString(),
+                    'valor' => $valorParcela,
+                ]);
             }
 
             return $venda;
         });
+
+        // Envia e-mail para o cliente com os dados da venda
+        $venda->load(['cliente', 'formaPagamento', 'itens.produto']);
+        if ($venda->cliente?->email) {
+            Mail::to($venda->cliente->email)->send(new VendaRealizadaMail($venda));
+        }
+
+        return $venda;
     }
 
     public function aprovar(int $id): Venda

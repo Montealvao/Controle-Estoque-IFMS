@@ -17,7 +17,6 @@ class CompraRequest extends FormRequest
             'documento' => ['required', 'string', 'max:255'],
             'fornecedor_id' => ['required', 'exists:usuarios,id'],
             'forma_pagamento_id' => ['required', 'exists:formas_pagamento,id'],
-            'orcamento_compra_id' => ['nullable', 'exists:orcamentos_compra,id'],
             'data' => ['required', 'date'],
             'itens' => ['required', 'array', 'min:1'],
             'itens.*.produto_id' => ['required', 'exists:produtos,id'],

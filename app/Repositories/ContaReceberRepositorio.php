@@ -9,6 +9,6 @@ class ContaReceberRepositorio
 {
     public function todas(): Collection
     {
-        return ContaReceber::with(['cliente', 'venda'])->orderBy('data_vencimento')->get();
+        return ContaReceber::with(['cliente', 'venda'])->orderBy('data_vencimento')->paginate(10);
     }
 }

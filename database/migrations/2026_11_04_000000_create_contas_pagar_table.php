@@ -15,6 +15,7 @@ return new class extends Migration {
             $table->date('data_vencimento');
             $table->decimal('valor', 12, 2);
             $table->date('data_pagamento')->nullable();
+            $table->string('situacao')->default('em_aberto');
             $table->timestamps();
         });
     }

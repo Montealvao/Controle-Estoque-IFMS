@@ -9,6 +9,6 @@ class ContaPagarRepositorio
 {
     public function todas(): Collection
     {
-        return ContaPagar::with(['fornecedor', 'compra'])->orderBy('data_vencimento')->get();
+        return ContaPagar::with(['fornecedor', 'compra'])->orderBy('data_vencimento')->paginate(10);
     }
 }

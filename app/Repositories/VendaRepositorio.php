@@ -9,7 +9,7 @@ class VendaRepositorio
 {
     public function todas(): Collection
     {
-        return Venda::with(['cliente', 'formaPagamento', 'itens.produto'])->latest('data')->get();
+        return Venda::with(['cliente', 'formaPagamento', 'itens.produto'])->latest('data')->paginate(10);
     }
 
     public function doCliente(int $clienteId): Collection
@@ -17,7 +17,7 @@ class VendaRepositorio
         return Venda::with(['cliente', 'formaPagamento', 'itens.produto'])
             ->where('cliente_id', $clienteId)
             ->latest('data')
-            ->get();
+            ->paginate(10);
     }
 
     public function comItens(int $id): Venda

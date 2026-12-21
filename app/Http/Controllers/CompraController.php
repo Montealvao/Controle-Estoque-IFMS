@@ -3,11 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\CompraRequest;
-use App\Models\OrcamentoCompra;
+use App\Models\FormaPagamento;
 use App\Models\Produto;
 use App\Repositories\CompraRepositorio;
 use App\Repositories\UsuarioRepositorio;
-use App\Models\FormaPagamento;
 use App\Services\CompraService;
 
 class CompraController extends Controller
@@ -26,19 +25,13 @@ class CompraController extends Controller
         return view('compras.index', compact('compras'));
     }
 
-    // ?orcamento=ID preenche o formulário a partir de um orçamento já aprovado (apenas conveniência de tela).
     public function create()
     {
         $fornecedores = $this->usuarioRepositorio->buscarFornecedores(null);
         $produtos = Produto::with('categoria')->get();
         $formasPagamento = FormaPagamento::with('itens')->get();
 
-        $orcamento = null;
-        if (request('orcamento')) {
-            $orcamento = OrcamentoCompra::with('itens.produto')->findOrFail(request('orcamento'));
-        }
-
-        return view('compras.create', compact('fornecedores', 'produtos', 'formasPagamento', 'orcamento'));
+        return view('compras.create', compact('fornecedores', 'produtos', 'formasPagamento'));
     }
 
     public function store(CompraRequest $request)

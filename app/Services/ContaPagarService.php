@@ -14,7 +14,10 @@ class ContaPagarService
     public function registrarPagamento(int $id): ContaPagar
     {
         $conta = ContaPagar::findOrFail($id);
-        $conta->update(['data_pagamento' => now()]);
+        $conta->update([
+            'data_pagamento' => now(),
+            'situacao' => 'pago',
+        ]);
 
         return $conta;
     }

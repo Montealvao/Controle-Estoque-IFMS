@@ -28,10 +28,11 @@ class ProdutoRequest extends FormRequest
             'qtde_estoque' => ['integer'],
             'codigo_barra' => ['required', 'size:13'],
             'valor_compra' => ['required', 'numeric', 'min:0'],
-            'valor_venda' => ['required', 'numeric', 'min:0'],
-            'categoria_id' => ['exists:App\Models\Categoria,id'],
+            'valor_venda' => ['nullable', 'numeric', 'min:0'],
+            'categoria_id' => ['required', 'exists:App\Models\Categoria,id'],
             'qtde_minima' => ['required', 'integer'],
-            'qtde_maxima' => ['required', 'integer']
+            'qtde_maxima' => ['required', 'integer'],
+            'imagem' => ['nullable', 'image', 'max:2048'],
 
         ];
     }
@@ -64,7 +65,9 @@ class ProdutoRequest extends FormRequest
             'qtde_minima.required' => 'É nessesário informar uma quantidade mínima.',
 
             'qtde_maxima.integer' => 'A quantidade máxima deve ser um número inteiro.',
-            'qtde_maxima.required' => 'É nessesário informar uma quantidade máxima.'
+            'qtde_maxima.required' => 'É nessesário informar uma quantidade máxima.',
+            'imagem.image' => 'O arquivo deve ser uma imagem válida.',
+            'imagem.max' => 'A imagem não pode ultrapassar 2 MB.',
 
             ];
     }

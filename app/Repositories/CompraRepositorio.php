@@ -9,7 +9,7 @@ class CompraRepositorio
 {
     public function todas(): Collection
     {
-        return Compra::with(['fornecedor', 'formaPagamento', 'itens.produto'])->latest('data')->get();
+        return Compra::with(['fornecedor', 'formaPagamento', 'itens.produto'])->latest('data')->paginate(10);
     }
 
     public function comItens(int $id): Compra

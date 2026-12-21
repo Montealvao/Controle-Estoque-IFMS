@@ -12,7 +12,6 @@ return new class extends Migration {
             $table->string('documento');
             $table->foreignId('fornecedor_id')->constrained('usuarios');
             $table->foreignId('forma_pagamento_id')->constrained('formas_pagamento');
-            $table->foreignId('orcamento_compra_id')->nullable()->constrained('orcamentos_compra')->nullOnDelete();
             $table->date('data');
             $table->decimal('valor', 12, 2);
             $table->timestamps();

@@ -11,7 +11,7 @@ class Compra extends Model
 
     protected $table = 'compras';
 
-    protected $fillable = ['documento', 'fornecedor_id', 'forma_pagamento_id', 'orcamento_compra_id', 'data', 'valor'];
+    protected $fillable = ['documento', 'fornecedor_id', 'forma_pagamento_id', 'data', 'valor'];
 
     protected $casts = ['data' => 'date'];
 
@@ -23,11 +23,6 @@ class Compra extends Model
     public function formaPagamento()
     {
         return $this->belongsTo(FormaPagamento::class);
-    }
-
-    public function orcamentoCompra()
-    {
-        return $this->belongsTo(OrcamentoCompra::class);
     }
 
     public function itens()

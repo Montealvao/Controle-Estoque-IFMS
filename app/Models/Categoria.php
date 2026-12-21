@@ -18,6 +18,6 @@ class Categoria extends Model
 
     public function produtos()
     {
-        return $this->hasMany(Produto::class, 'id_categoria');
+        return $this->hasMany(Produto::class, 'categoria_id');
     }
 }

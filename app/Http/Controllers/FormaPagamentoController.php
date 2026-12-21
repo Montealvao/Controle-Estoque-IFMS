@@ -15,7 +15,7 @@ class FormaPagamentoController extends Controller
 
     public function index()
     {
-        $formasPagamento = FormaPagamento::with('itens')->get();
+        $formasPagamento = FormaPagamento::with('itens')->paginate(10);
 
         return view('formas-pagamento.index', compact('formasPagamento'));
     }

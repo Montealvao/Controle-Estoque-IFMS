@@ -78,7 +78,7 @@ class Usuario extends Authenticatable
         return $query->when($busca, function ($query, $busca) {
             $query->whereAny(
                 ['nome', 'documento', 'email', 'endereco', 'telefone'],
-                'ilike',
+                'like',
                 "%{$busca}%"
             );
         });

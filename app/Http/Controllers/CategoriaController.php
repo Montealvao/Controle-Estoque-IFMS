@@ -16,7 +16,7 @@ class CategoriaController extends Controller
 
     public function index()
     {
-        $categorias = Categoria::all();
+        $categorias = Categoria::orderBy('nome')->paginate(10);
         return view('admin.categorias.index', compact('categorias'));
     }
 

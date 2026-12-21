@@ -24,7 +24,8 @@ class Produto extends Model
         'valor_venda',
         'categoria_id',
         'qtde_minima',
-        'qtde_maxima'
+        'qtde_maxima',
+        'imagem',
     ];
 
     // Preço de venda ao cliente: valor de compra + margem de lucro da categoria.

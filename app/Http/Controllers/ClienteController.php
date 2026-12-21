@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 
 class ClienteController extends Controller
 {
-    private function __construct(
+    public function __construct(
         private UsuarioRepositorio $usuarioRepositorio
     ) {}
 
@@ -16,6 +16,6 @@ class ClienteController extends Controller
 
         $clientes = $this->usuarioRepositorio->buscarClientes($busca);
 
-        return view('cliente.catagolo', compact('clientes'));
+        return view('cliente.catalogo', compact('clientes'));
     }
 }

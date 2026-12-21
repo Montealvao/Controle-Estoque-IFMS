@@ -53,7 +53,7 @@ class AuthController extends Controller
         $perfil = Auth::user()->papel->nome;
 
         if ($perfil === EPapel::ADMINISTRADOR) {
-            return redirect()->route('admin.fornecedores.index');
+            return redirect()->route('admin.dashboard');
         } else if ($perfil === EPapel::CLIENTE) {
             return redirect()->route('produtos.index');
         } else if ($perfil === EPapel::FORNECEDOR) {

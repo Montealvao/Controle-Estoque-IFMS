@@ -22,6 +22,14 @@ class ProdutoController extends Controller
         return view('produtos.index', compact('produtos'));
     }
 
+    // Novo: detalhe público do produto, usado pelo cliente para iniciar a compra.
+    public function show(int $id)
+    {
+        $produto = Produto::with('categoria')->findOrFail($id);
+
+        return view('produtos.show', compact('produto'));
+    }
+
     public function create()
     {
         $categorias = Categoria::orderBy('nome')->get();

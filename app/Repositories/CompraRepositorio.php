@@ -3,11 +3,12 @@
 namespace App\Repositories;
 
 use App\Models\Compra;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
+
 
 class CompraRepositorio
 {
-    public function todas(): Collection
+    public function todas(): LengthAwarePaginator
     {
         return Compra::with(['fornecedor', 'formaPagamento', 'itens.produto'])->latest('data')->paginate(10);
     }

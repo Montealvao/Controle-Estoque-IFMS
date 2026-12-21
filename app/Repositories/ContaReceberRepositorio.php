@@ -3,11 +3,11 @@
 namespace App\Repositories;
 
 use App\Models\ContaReceber;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class ContaReceberRepositorio
 {
-    public function todas(): Collection
+    public function todas(): LengthAwarePaginator
     {
         return ContaReceber::with(['cliente', 'venda'])->orderBy('data_vencimento')->paginate(10);
     }

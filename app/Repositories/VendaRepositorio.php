@@ -3,16 +3,17 @@
 namespace App\Repositories;
 
 use App\Models\Venda;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Pagination\LengthAwarePaginator;
+
 
 class VendaRepositorio
 {
-    public function todas(): Collection
+    public function todas(): LengthAwarePaginator
     {
         return Venda::with(['cliente', 'formaPagamento', 'itens.produto'])->latest('data')->paginate(10);
     }
 
-    public function doCliente(int $clienteId): Collection
+    public function doCliente(int $clienteId): LengthAwarePaginator
     {
         return Venda::with(['cliente', 'formaPagamento', 'itens.produto'])
             ->where('cliente_id', $clienteId)

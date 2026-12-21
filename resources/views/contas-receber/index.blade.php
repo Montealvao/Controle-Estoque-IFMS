@@ -3,7 +3,10 @@
 @section('conteudo')
 <div class="d-flex justify-content-between align-items-center mb-3">
   <h1 class="h3 mb-0">Contas a receber</h1>
-  <a class="btn btn-caramelo" href="{{ route('admin.contas-receber.criar') }}"><i class="bi bi-plus-lg"></i> Lançar conta</a>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-caramelo" href="{{ route('admin.contas-receber.relatorio') }}"><i class="bi bi-bar-chart-line"></i> Relatório</a>
+    <a class="btn btn-caramelo" href="{{ route('admin.contas-receber.criar') }}"><i class="bi bi-plus-lg"></i> Lançar conta</a>
+  </div>
 </div>
 <div class="card">
   <div class="table-responsive"><table class="table align-middle mb-0">
@@ -26,4 +29,5 @@
     </tbody>
   </table></div>
 </div>
+<div class="mt-3">{{ $contasReceber->links() }}</div>
 @endsection

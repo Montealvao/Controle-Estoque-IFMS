@@ -2,18 +2,14 @@
 @section('titulo', 'Nova compra')
 @section('conteudo')
 <h1 class="h3 mb-3">Nova compra</h1>
-@if($orcamento)
-  <div class="alert" style="background:var(--baunilha-2);border:1px solid var(--borda)"><i class="bi bi-check2-circle"></i> Itens e fornecedor preenchidos a partir do orçamento <strong>{{ $orcamento->documento }}</strong>.</div>
-@endif
 <form novalidate method="POST" action="{{ route('admin.compras.gravar') }}">
   @csrf
-  @if($orcamento)<input type="hidden" name="orcamento_compra_id" value="{{ $orcamento->id }}">@endif
   <div class="card card-body mb-3"><div class="row g-3">
     <div class="col-md-4">
       <label class="form-label" for="fornecedor_id">Fornecedor *</label>
       <select name="fornecedor_id" id="fornecedor_id" class="form-select @error('fornecedor_id') is-invalid @enderror" required>
         <option value="">Selecione</option>
-        @foreach($fornecedores as $f)<option value="{{ $f->id }}" @selected(old('fornecedor_id', $orcamento->fornecedor_id ?? null) == $f->id)>{{ $f->nome }}</option>@endforeach
+        @foreach($fornecedores as $f)<option value="{{ $f->id }}" @selected(old('fornecedor_id') == $f->id)>{{ $f->nome }}</option>@endforeach
       </select>
       @error('fornecedor_id')<div class="invalid-feedback">{{ $message }}</div>@enderror
     </div>
@@ -40,11 +36,7 @@
 <script src="{{ asset('js/itens-form.js') }}"></script>
 <script>
 const linha = montarItens(document.getElementById('itens'), @json($produtos->map(fn($p) => ['id' => $p->id, 'nome' => $p->nome, 'categoria' => $p->categoria->nome ?? ''])), {totalId: 'total'});
-@if($orcamento)
-  @foreach($orcamento->itens as $i) linha({{ $i->produto_id }}, {{ $i->quantidade }}, '{{ number_format($i->valor, 2, ',', '') }}'); @endforeach
-@else
-  linha();
-@endif
+linha();
 document.getElementById('add').onclick = () => linha();
 </script>
 @endpush

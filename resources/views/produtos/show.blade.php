@@ -10,8 +10,12 @@
 </nav>
 <div class="row g-4">
   <div class="col-md-6">
-    <div class="foto-produto rounded-4" style="height:380px;font-size:5rem">
-      <i class="bi bi-box-seam"></i>
+    <div class="foto-produto rounded-4 overflow-hidden" style="height:380px;font-size:5rem">
+      @if($produto->imagem)
+        <img src="{{ asset('storage/' . $produto->imagem) }}" alt="{{ $produto->nome }}" class="w-100 h-100" style="object-fit: cover;">
+      @else
+        <i class="bi bi-box-seam"></i>
+      @endif
     </div>
   </div>
   <div class="col-md-6">
@@ -25,7 +29,7 @@
       </p>
       @if($perfil === 'cliente')
         @if($produto->qtde_estoque > 0)
-          <a class="btn btn-caramelo align-self-start" href="{{ route('cliente.comprar.novo', $produto->id) }}"><i
+          <a class="btn btn-caramelo align-self-start" href="{{ route('cliente.vendas.criar') }}"><i
               class="bi bi-bag-check"></i> Comprar</a>
         @else
           <button class="btn btn-secondary align-self-start" disabled>Produto indisponível</button>

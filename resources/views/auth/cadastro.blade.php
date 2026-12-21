@@ -2,7 +2,7 @@
 @section('titulo', 'Cadastro')
 @section('conteudo')
 <h2 class="h4 mb-4">Criar conta</h2>
-<form method="POST" action="{{ route('usuario.gravar') }}">
+<form method="POST" action="{{ route('register') }}">
   @csrf
   <x-campo name="nome" label="Nome" data-autofoco />
   <x-campo name="documento" label="Documento (CPF/CNPJ)" />

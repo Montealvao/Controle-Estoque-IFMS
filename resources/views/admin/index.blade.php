@@ -7,14 +7,15 @@
   <div class="col-6 col-xl-3"><a class="card-click" href="{{ route('produtos.index') }}"><div class="card card-body"><div class="fs-2 fw-bold">{{ $totalProdutos }}</div><div class="text-muted">Produtos cadastrados</div></div></a></div>
   <div class="col-6 col-xl-3"><a class="card-click" href="{{ route('admin.fornecedores.index') }}"><div class="card card-body"><div class="fs-2 fw-bold">{{ $totalFornecedores }}</div><div class="text-muted">Fornecedores</div></div></a></div>
   <div class="col-6 col-xl-3"><a class="card-click" href="{{ route('admin.categorias.index') }}"><div class="card card-body"><div class="fs-2 fw-bold">{{ $totalCategorias }}</div><div class="text-muted">Categorias</div></div></a></div>
-  <div class="col-6 col-xl-3"><a class="card-click" href="{{ route('admin.orcamentos.index') }}"><div class="card card-body"><div class="fs-2 fw-bold">{{ $orcamentosEmAberto }}</div><div class="text-muted">Orçamentos de compra em aberto</div></div></a></div>
+  <div class="col-6 col-xl-3"><a class="card-click" href="{{ route('admin.compras.index') }}"><div class="card card-body"><div class="fs-2 fw-bold">{{ $totalCompras }}</div><div class="text-muted">Compras registradas</div></div></a></div>
 </div>
 
 <div class="d-flex flex-wrap gap-2 mb-4">
   <a class="btn btn-outline-caramelo" href="{{ route('produtos.index') }}"><i class="bi bi-box-seam"></i> Ver produtos</a>
   <a class="btn btn-outline-caramelo" href="{{ route('admin.fornecedores.index') }}"><i class="bi bi-truck"></i> Ver fornecedores</a>
   <a class="btn btn-outline-caramelo" href="{{ route('admin.categorias.index') }}"><i class="bi bi-tags"></i> Gerenciar categorias</a>
-  <a class="btn btn-caramelo" href="{{ route('admin.orcamentos.criar') }}"><i class="bi bi-plus-lg"></i> Novo orçamento de compra</a>
+  <a class="btn btn-caramelo" href="{{ route('admin.compras.criar') }}"><i class="bi bi-plus-lg"></i> Nova compra</a>
+  <a class="btn btn-outline-caramelo" href="{{ route('admin.contas-receber.relatorio') }}"><i class="bi bi-bar-chart-line"></i> Relatório A Receber</a>
 </div>
 
 <div class="row g-4">
@@ -44,15 +45,15 @@
   </div>
   <div class="col-lg-7">
     <div class="card h-100">
-      <div class="card-header bg-white d-flex justify-content-between"><strong>Orçamentos de compra recentes</strong><a href="{{ route('admin.orcamentos.index') }}">Ver todos</a></div>
+      <div class="card-header bg-white d-flex justify-content-between"><strong>Compras recentes</strong><a href="{{ route('admin.compras.index') }}">Ver todas</a></div>
       <ul class="list-group list-group-flush">
-        @forelse($orcamentosRecentes as $o)
+        @forelse($comprasRecentes as $c)
           <li class="list-group-item d-flex justify-content-between align-items-center">
-            <span>{{ $o->documento }} <small class="text-muted">· {{ $o->fornecedor->nome }}</small></span>
-            <span><x-selo-estado :v="$o->estado" /> <a class="ms-2" href="{{ route('admin.orcamentos.show', $o->id) }}">Abrir</a></span>
+            <span>{{ $c->documento }} <small class="text-muted">· {{ $c->fornecedor->nome ?? '—' }}</small></span>
+            <span>R$ {{ number_format($c->valor, 2, ',', '.') }} <a class="ms-2" href="{{ route('admin.compras.show', $c->id) }}">Abrir</a></span>
           </li>
         @empty
-          <li class="list-group-item text-muted">Nenhuma solicitação de orçamento ainda.</li>
+          <li class="list-group-item text-muted">Nenhuma compra registrada ainda.</li>
         @endforelse
       </ul>
     </div>

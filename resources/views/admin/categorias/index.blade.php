@@ -27,4 +27,5 @@
     </tbody>
   </table></div>
 </div>
+<div class="mt-3">{{ $categorias->links() }}</div>
 @endsection

@@ -16,7 +16,13 @@
   @foreach($produtos as $p)
     <div class="col-sm-6 col-xl-4">
       <div class="card h-100">
-        <div class="foto-produto"><i class="bi bi-box-seam"></i></div>
+        <div class="foto-produto">
+          @if($p->imagem)
+            <img src="{{ asset('storage/' . $p->imagem) }}" alt="{{ $p->nome }}" class="w-100 h-100" style="object-fit: cover;">
+          @else
+            <i class="bi bi-box-seam"></i>
+          @endif
+        </div>
         <div class="card-body">
           <span class="badge" style="background:var(--baunilha-2);color:var(--tinta-suave)">{{ $p->categoria->nome ?? 'Sem categoria' }}</span>
           <h2 class="h6 mt-2 mb-1">{{ $p->nome }}</h2>
@@ -49,7 +55,13 @@
         <div class="col-sm-6 col-xl-3">
           <a class="card-click" href="{{ route('produtos.show', $p->id) }}">
             <div class="card h-100">
-              <div class="foto-produto"><i class="bi bi-box-seam"></i></div>
+              <div class="foto-produto">
+          @if($p->imagem)
+            <img src="{{ asset('storage/' . $p->imagem) }}" alt="{{ $p->nome }}" class="w-100 h-100" style="object-fit: cover;">
+          @else
+            <i class="bi bi-box-seam"></i>
+          @endif
+        </div>
               <div class="card-body">
                 <h3 class="h6 mt-0 mb-1">{{ $p->nome }}</h3>
                 <p class="fs-5 fw-bold mb-1">R$ {{ number_format($p->valor_venda_calculado, 2, ',', '.') }}</p>
@@ -63,4 +75,5 @@
     @endforeach
   @endif
 @endif
+<div class="mt-4">{{ $produtos->links() }}</div>
 @endsection

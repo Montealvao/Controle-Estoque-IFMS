@@ -1,127 +1,79 @@
-<!DOCTYPE html>
-<html lang="en">
+@extends('layouts.app')
+@section('titulo', 'Produtos')
+@section('conteudo')
+@php($perfil = auth()->user()?->papel?->nome?->value)
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="{{ asset('portal.css') }}">
-</head>
-
-<body>
-    <div class="page-header mb-4">
-        <div>
-            <h1 class="page-title">Gerenciar produtos</h1>
-            <p class="page-subtitle">Registros de produtos</p>
+@if($perfil === 'fornecedor')
+  {{-- Gestão: o fornecedor vê todos os produtos cadastrados e pode criar/editar/excluir --}}
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">Produtos</h1>
+    <a class="btn btn-caramelo" href="{{ route('fornecedor.produto.novo') }}"><i class="bi bi-plus-lg"></i> Novo produto</a>
+  </div>
+  @if($produtos->isEmpty())
+    <div class="card text-center py-5"><i class="bi bi-inbox icone-vazio"></i><p class="text-muted mt-2 mb-0">Nenhum produto cadastrado ainda.</p></div>
+  @else
+  <div class="row g-4">
+  @foreach($produtos as $p)
+    <div class="col-sm-6 col-xl-4">
+      <div class="card h-100">
+        <div class="foto-produto">
+          @if($p->imagem)
+            <img src="{{ asset('storage/' . $p->imagem) }}" alt="{{ $p->nome }}" class="w-100 h-100" style="object-fit: cover;">
+          @else
+            <i class="bi bi-box-seam"></i>
+          @endif
         </div>
-
-        <a href="/" class="btn btn-secondary">Voltar ao Início</a>
-        <a href="{{ route('produto.novo') }}" class="btn btn-primary">
-            <i class="bi bi-plus-square-fill me-2"></i>
-            Novo produto
-        </a>
-    </div>
-
-    <div class="card-body p-0">
-        <div class="table-responsive">
-            <table class="table table-hover mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>Id</th>
-                        <th>Nome</th>
-                        <th>Embalagem</th>
-                        <th>Quantidade Estoque</th>
-                        <th>Código</th>
-                        <th>Valor de Compra</th>
-                        <th>Valor de Venda</th>
-                        <th>Categoria</th>
-                        <th>Quantidade Mínima</th>
-                        <th>Quantidade Máxima</th>
-                        <th class="text-center">Ações</th>
-                    </tr>
-                </thead>
-
-                <tbody>
-                    @forelse($produtos as $produto)
-                        <tr>
-                            <td class="text-muted">
-                                {{ $produto->id }}
-                            </td>
-
-                            <td class="font-monospace fw-semibold">
-                                {{ $produto->nome}}
-                            </td>
-
-                            <td>
-                                {{ $produto->embalagem }}
-
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->qtde_estoque }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->codigo_barra }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->valor_compra }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->valor_venda}}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->categoria->nome }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->qtde_minima }}
-                            </td>
-
-                            <td class="text-muted">
-                                {{ $produto->qtde_maxima }}
-                            </td>
-
-                            <td class="text-center">
-                                <div class="d-flex justify-content-center gap-1">
-                                    <form action="{{ route('produto.editar', $produto->id) }}" method="get">
-                                        <button class="btn btn-sm btn-ghost" title="Editar" type="submit">
-                                            <i class="bi bi-pencil-fill"></i>
-                                        </button>
-                                    </form>
-
-                                    <form action="{{ route('produto.excluir', $produto->id) }}" method="post">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button class="btn btn-sm btn-ghost text-danger" title="Excluir" type="submit">
-                                            <i class="bi bi-trash3-fill"></i>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                        </tr>
-
-                    @empty
-
-                        <tr>
-                            <td colspan="5" class="text-center py-4 text-muted">
-                                Nenhum produto cadastrado.
-                            </td>
-                        </tr>
-
-                    @endforelse
-
-                </tbody>
-            </table>
+        <div class="card-body">
+          <span class="badge" style="background:var(--baunilha-2);color:var(--tinta-suave)">{{ $p->categoria->nome ?? 'Sem categoria' }}</span>
+          <h2 class="h6 mt-2 mb-1">{{ $p->nome }}</h2>
+          <p class="fs-5 fw-bold mb-1">R$ {{ number_format($p->valor_venda, 2, ',', '.') }}</p>
+          <small class="text-muted">{{ $p->qtde_estoque > 0 ? $p->qtde_estoque.' em estoque' : 'Indisponível' }}</small>
         </div>
+        <div class="card-footer rodape-card d-flex gap-2">
+          <a class="btn btn-sm btn-outline-caramelo flex-fill" href="{{ route('fornecedor.produto.editar', $p->id) }}"><i class="bi bi-pencil"></i> Editar</a>
+          <form action="{{ route('fornecedor.produto.excluir', $p->id) }}" method="POST" class="flex-fill" data-confirmar="Excluir o produto {{ $p->nome }}?">
+            @csrf @method('DELETE')
+            <button class="btn btn-sm btn-outline-terracota w-100"><i class="bi bi-trash"></i> Excluir</button>
+          </form>
+        </div>
+      </div>
     </div>
-    </div>
-
-</body>
-
-</html>
+  @endforeach
+  </div>
+  @endif
+@else
+  {{-- Catálogo: cliente, administrador ou visitante navegam os produtos por categoria --}}
+  <h1 class="h3 mb-4">Catálogo de produtos</h1>
+  @php($porCategoria = $produtos->groupBy(fn ($p) => $p->categoria->nome ?? 'Sem categoria'))
+  @if($produtos->isEmpty())
+    <div class="card text-center py-5"><i class="bi bi-inbox icone-vazio"></i><p class="text-muted mt-2 mb-0">Nenhum produto cadastrado ainda.</p></div>
+  @else
+    @foreach($porCategoria as $nomeCategoria => $itens)
+      <h2 class="h5 mt-4 mb-3 pb-2" style="border-bottom:2px solid var(--borda)">{{ $nomeCategoria }}</h2>
+      <div class="row g-4 mb-2">
+      @foreach($itens as $p)
+        <div class="col-sm-6 col-xl-3">
+          <a class="card-click" href="{{ route('produtos.show', $p->id) }}">
+            <div class="card h-100">
+              <div class="foto-produto">
+          @if($p->imagem)
+            <img src="{{ asset('storage/' . $p->imagem) }}" alt="{{ $p->nome }}" class="w-100 h-100" style="object-fit: cover;">
+          @else
+            <i class="bi bi-box-seam"></i>
+          @endif
+        </div>
+              <div class="card-body">
+                <h3 class="h6 mt-0 mb-1">{{ $p->nome }}</h3>
+                <p class="fs-5 fw-bold mb-1">R$ {{ number_format($p->valor_venda_calculado, 2, ',', '.') }}</p>
+                <small class="text-muted">{{ $p->qtde_estoque > 0 ? $p->qtde_estoque.' em estoque' : 'Indisponível' }}</small>
+              </div>
+            </div>
+          </a>
+        </div>
+      @endforeach
+      </div>
+    @endforeach
+  @endif
+@endif
+<div class="mt-4">{{ $produtos->links() }}</div>
+@endsection

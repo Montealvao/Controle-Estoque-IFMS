@@ -9,8 +9,7 @@ class Categoria extends Model
 {
     use HasFactory;
 
-    protected $table =
-        'categorias';
+    protected $table = 'categorias';
 
     protected $fillable = [
         'nome',
@@ -19,7 +18,6 @@ class Categoria extends Model
 
     public function produtos()
     {
-        return $this->hasMany(Produto::class);
+        return $this->hasMany(Produto::class, 'categoria_id');
     }
-
 }

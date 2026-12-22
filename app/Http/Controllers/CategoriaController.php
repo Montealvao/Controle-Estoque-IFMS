@@ -16,36 +16,36 @@ class CategoriaController extends Controller
 
     public function index()
     {
-        $categorias = Categoria::all();
-        return view('categorias.index', compact('categorias'));
+        $categorias = Categoria::orderBy('nome')->paginate(10);
+        return view('admin.categorias.index', compact('categorias'));
     }
 
 
     public function create()
     {
-        return view('categorias.create');
+        return view('admin.categorias.create');
     }
 
 
     public function store(CategoriaRequest $request)
     {
         $this->categoriaService->create($request->validated());
-        return redirect()->route('categorias.index')
-            ->with('success', 'Categoria cadastrado com sucesso.');
+        return redirect()->route('admin.categorias.index')
+            ->with('success', 'Categoria cadastrada com sucesso.');
     }
 
     public function edit(int $id)
     {
         $categoria = Categoria::findOrFail($id);
-        return view('categorias.edit', compact('categoria'));
+        return view('admin.categorias.edit', compact('categoria'));
     }
 
 
     public function update(CategoriaRequest $request, int $id)
     {
         $this->categoriaService->update($request->validated(), $id);
-        return redirect()->route('categorias.index')
-            ->with('success', 'Categoria editado com sucesso.');
+        return redirect()->route('admin.categorias.index')
+            ->with('success', 'Categoria editada com sucesso.');
     }
 
 
@@ -53,7 +53,7 @@ class CategoriaController extends Controller
     public function destroy(int $id)
     {
         $this->categoriaService->delete($id);
-        return redirect()->route('categorias.index')
-            -> with('success', 'Categoria excluido com sucesso.');
+        return redirect()->route('admin.categorias.index')
+            ->with('success', 'Categoria excluída com sucesso.');
     }
 }

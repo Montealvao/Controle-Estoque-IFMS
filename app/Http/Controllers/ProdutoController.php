@@ -17,9 +17,17 @@ class ProdutoController extends Controller
 
     public function index()
     {
-        $produtos = Produto::with('categoria')->get();
+        $produtos = Produto::with('categoria')->orderBy('nome')->paginate(10);
 
         return view('produtos.index', compact('produtos'));
+    }
+
+    // Novo: detalhe público do produto, usado pelo cliente para iniciar a compra.
+    public function show(int $id)
+    {
+        $produto = Produto::with('categoria')->findOrFail($id);
+
+        return view('produtos.show', compact('produto'));
     }
 
     public function create()

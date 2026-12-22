@@ -1,107 +1,48 @@
-<!DOCTYPE html>
-<html lang="en">
-
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-</head>
-
-<body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-        <div class="container">
-            <div class="navbar-nav">
-                <a class="nav-link" href="{{ route('produto.novo') }}">
-                    Novo Produto
-                </a>
-
-                <a class="nav-link" href="{{ route('produtos.index') }}">
-                    Listar
-                </a>
-            </div>
-        </div>
-    </nav>
-
-        <form action="{{ route('produto.atualizar', $produto->id) }}" method="post">
-            @csrf
-            @method('PUT')
-            <div class="mb-3">
-                <label class="form-label">
-                    Nome
-                </label>
-                <input type="text" name="nome" class="form-control" 
-                    value="{{ old('nome', $produto->nome ?? '') }}">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">
-                    Embalagem
-                </label>
-                <input type="text" name="embalagem" class="form-control"
-                    value="{{ old('embalagem', $produto->embalagem ?? '') }}">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">
-                    Quantidade em estoque
-                </label>
-                <input type="number" name="qtde_estoque" class="form-control"
-                    value="{{ old('qtde_estoque', $produto->qtde_estoque ?? '') }}">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">
-                    Código
-                </label>
-                <input type="text" name="codigo_barra" class="form-control"
-                    value="{{ old('codigo_barra', $produto->codigo_barra ?? '') }}">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">
-                    Valor de Compra
-                </label>
-                <input type="number" name="valor_compra" class="form-control"
-                    value="{{ old('valor_compra', $produto->valor_compra ?? '') }}">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">
-                    Valor de venda
-                </label>
-                <input type="number" name="valor_venda" class="form-control"
-                    value="{{ old('valor_venda', $produto->valor_venda ?? '') }}">
-            </div>
-
-            <div class="mb-3">
-                <label for="categoria_id" class="form-label">Categoria do Produto <span
-                        class="text-danger">*</span></label>
-
-                <select class="form-select" id="categoria_id" name="categoria_id" required>
-                    <option value="">Selecione uma categoria...</option>
-                    @foreach($categorias as $categoria)
-                        <option value="{{ $categoria->id }}" {{ old('categoria_id', $produto->categoria_id ?? '') == $categoria->id ? 'selected' : '' }}>
-                            {{ $categoria->nome }}
-                        </option>
-                    @endforeach
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="form-label">
-                    Quantidade mínima
-                </label>
-                <input type="number" name="qtde_minima" class="form-control" value="{{ old('qtde_minima', $produto->qtde_minima ?? '') }}">
-            </div>
-            <div class="mb-3">
-                <label class="form-label">
-                    Quantidade máxima
-                </label>
-                <input type="number" name="qtde_maxima" class="form-control" value="{{ old('qtde_maxima', $produto->qtde_maxima ?? '') }}">
-            </div>
-
-            <button type="submit" class="btn btn-primary">
-                Salvar
-            </button>
-        </form>
+@extends('layouts.app')
+@section('titulo', 'Editar produto')
+@section('conteudo')
+  <h1 class="h3 mb-3">Editar produto</h1>
+  <form class="card card-body" method="POST" action="{{ route('fornecedor.produto.atualizar', $produto->id) }}"
+    enctype="multipart/form-data">
+    @csrf @method('PUT')
+    <div class="row g-3">
+      <div class="col-md-8"><x-campo name="nome" label="Nome" :value="$produto->nome" data-autofoco /></div>
+      <div class="col-md-4">
+        <label class="form-label" for="categoria_id">Categoria *</label>
+        <select name="categoria_id" id="categoria_id" class="form-select @error('categoria_id') is-invalid @enderror"
+          required>
+          @foreach($categorias as $c)
+            <option value="{{ $c->id }}" @selected(old('categoria_id', $produto->categoria_id) == $c->id)>{{ $c->nome }}
+          </option>@endforeach
+        </select>
+        @error('categoria_id')
+        <div class="invalid-feedback">{{ $message }}</div>@enderror
+      </div>
+      <div class="col-md-6"><x-campo name="embalagem" label="Embalagem" :value="$produto->embalagem" /></div>
+      <div class="col-md-6"><x-campo name="codigo_barra" label="Código de barras" :value="$produto->codigo_barra" /></div>
+      <div class="col-md-4"><x-campo name="qtde_minima" label="Quantidade mínima" type="number"
+          :value="$produto->qtde_minima" /></div>
+      <div class="col-md-4"><x-campo name="qtde_maxima" label="Quantidade máxima" type="number"
+          :value="$produto->qtde_maxima" /></div>
+      <div class="col-md-4"><x-campo name="qtde_estoque" label="Quantidade em estoque" type="number"
+          :value="$produto->qtde_estoque" :req="false" /></div>
+      <div class="col-md-6"><x-campo name="valor_compra" label="Valor de compra (R$)" :value="$produto->valor_compra" />
+      </div>
+      <div class="col-md-6"><x-campo name="valor_venda" label="Valor de venda (R$)" :value="$produto->valor_venda"
+          :req="false" ajuda="Calculado automaticamente pela margem da categoria." /></div>
+      <div class="col-12">
+        <label class="form-label" for="imagem">Imagem do produto</label>
+        <input type="file" name="imagem" id="imagem" accept="image/*"
+          class="form-control @error('imagem') is-invalid @enderror">
+        @error('imagem')
+        <div class="invalid-feedback">{{ $message }}</div>@enderror
+        @if($produto->imagem)
+          <div class="mt-2"><img src="{{ asset('storage/' . $produto->imagem) }}" alt="{{ $produto->nome }}"
+              class="rounded border" style="max-height: 120px;"></div>
+        @endif
+      </div>
     </div>
-</body>
-
-</html>
+    <div class="mt-4 d-flex gap-2"><button class="btn btn-caramelo">Salvar</button><a class="btn btn-outline-secondary"
+        href="{{ route('produtos.index') }}">Cancelar</a></div>
+  </form>
+@endsection
